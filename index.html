@@ -2734,14 +2734,15 @@
 
                     if (textDisplayFocused) {
                         // Text field is focused: type directly into it
-                        // Letters
-                        if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
-                            e.preventDefault();
-                            handleKeyPress(e.key.toUpperCase());
+                        if (
+                            e.isComposing ||
+                            e.metaKey ||
+                            (e.ctrlKey && !e.getModifierState("AltGraph"))
+                        ) {
                             return;
                         }
-                        // Numbers
-                        if (e.key.length === 1 && /[0-9]/.test(e.key)) {
+                        // Letters from all supported layouts and digits
+                        if (e.key.length === 1 && /[\p{L}0-9]/u.test(e.key)) {
                             e.preventDefault();
                             handleKeyPress(e.key);
                             return;
