@@ -2734,14 +2734,15 @@
 
                     if (textDisplayFocused) {
                         // Text field is focused: type directly into it
-                        // Letters
-                        if (e.key.length === 1 && /[a-zA-Z]/.test(e.key)) {
-                            e.preventDefault();
-                            handleKeyPress(e.key.toUpperCase());
+                        if (
+                            e.isComposing ||
+                            e.metaKey ||
+                            (e.ctrlKey && !e.getModifierState("AltGraph"))
+                        ) {
                             return;
                         }
-                        // Numbers
-                        if (e.key.length === 1 && /[0-9]/.test(e.key)) {
+                        // Letters from all supported layouts and digits
+                        if (e.key.length === 1 && /[\p{L}0-9]/u.test(e.key)) {
                             e.preventDefault();
                             handleKeyPress(e.key);
                             return;
@@ -3320,16 +3321,14 @@
 
             function handleKeyPress(key) {
                 if (key === "BACK") {
-                    state.currentText = state.currentText.slice(0, -1);
+                    state.currentText = state.currentText.replace(/.\p{M}*$/u, "");
                 } else if (key === "CLEAR") {
                     state.currentText = "";
-                } else if (key === " ") {
-                    if (state.currentText.length < MAX_TEXT_LENGTH) {
-                        state.currentText += " ";
-                    }
                 } else {
-                    if (state.currentText.length < MAX_TEXT_LENGTH) {
-                        state.currentText += key.toLowerCase();
+                    // Lowercasing one letter can produce multiple code points.
+                    const text = key.toLowerCase();
+                    if (state.currentText.length + text.length <= MAX_TEXT_LENGTH) {
+                        state.currentText += text;
                     }
                 }
                 updateTextDisplay();
